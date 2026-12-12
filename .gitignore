@@ -1,0 +1,38 @@
+# Private dataset
+data/raw
+data/metadata.csv
+data/processed/
+data/cache/
+
+# Python environments
+.venv/
+venv/
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Experiment tracking
+runs/
+wandb/
+logs/
+
+# Operating system
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
