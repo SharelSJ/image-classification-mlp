@@ -47,7 +47,7 @@ The initial architecture consists of one hidden layer with 64 neurons, a ReLU ac
 
 $$Z = XW_1 + b_1$$
 
-$$H = \operatorname{ReLU}(Z)$$
+$$H = \mathrm{ReLU}(Z)$$
 
 $$S = HW_2 + b_2$$
 
