@@ -4,11 +4,14 @@
 
 ## How can a neural network learn intermediate representations from pixel observations?
 
-In [Project 01: kNN](https://github.com/SharelSJ/image-classification-knn), classification was based on pairwise distances between pixel representations.
+In [Project 01: kNN](https://github.com/SharelSJ/image-classification-knn), classification was based on pairwise distances between pixel representations, without learning model parameters.
 
-In [Project 02: Linear Classification](https://github.com/SharelSJ/image-classification-linear), a linear classifier introduced parameter learning, mapping pixel features directly to class scores.
+In [Project 02: Linear Classification](https://github.com/SharelSJ/image-classification-linear), the classifier introduced parameter learning, mapping pixel intensities directly to class scores through learned weights and biases.
 
-Project 03 introduces nonlinear feature learning through a multilayer perceptron.
+Both approaches operate directly on pixel intensities using a fixed input representation. The linear classifier just learns how much each pixel contributes to a class score. But its additive scoring function cannot capture nonlinear relationships between input features, limiting its representational capacity.
+
+Project 03 introduces hidden layers and nonlinear activation functions to overcome this limitation,through a multilayer perceptron. (MLP). Instead of learning only a classification function over a fixed representation, the network jointly learns intermediate feature representations from the pixel intensities and the classification function.
+
 
 - **Representation:** From raw pixels to learned intermediate features.
 - **Computation:** From affine transformations to nonlinear function composition.
