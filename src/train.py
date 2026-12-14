@@ -2,6 +2,7 @@
 
 import torch
 from torch import nn
+from src.evaluate import evaluate
 
 # Interface
 #   Receives model -> optimizes params
@@ -49,16 +50,68 @@ def train_one_epoch(
         # count how many observations contributed to loss
         total_samples += X_batch.size(0)
         
-    #  total loss / total samples
+    #  mean loss per sample: total loss / total samples
     return running_loss / total_samples
 
-# Multi epoch trainign
-# def train(
-#     model,
-#     epoch="200",
-#     dataloader,
-#     criterion,
-#     optimizer,
-#     device="cpu"
-# ) -> float:
+# Multi-epoch orchestrator
+# train() delegates tensors, gradients, GPU memory to lower-level functions
+def train(
+    model,
+    train_loader,
+    val_loader,
+    criterion,
+    optimizer,
+    epochs=200,
+    device="cpu"
+) -> dict:
+    """Coordinate multi-epoch optimization and validation.
+
+    Procedure:
+        1. Optimize model parameters for one epoch.
+        2. Evaluate performance on validation data.
+        3. Record dataset-level metrics.
+        4. Repeat for the specified number of epochs.
+
+    Returns:
+        History of training loss and validation metrics.
+
+    The supplied model is updated in place.
+    """
+
+    history = {
+        "train_loss": [],
+        "val_loss": [],
+        "val_accuracy": [],
+        "val_balanced_accuracy": []
+    }
+
+    for epoch in range(epochs):
+
+        # 1. Optimize for one epoch: train.py
+        train_loss = train_one_epoch(
+            model,
+            dataloader=train_loader,
+            criterion=criterion,
+            optimizer=optimizer,
+            device=device
+        )
+        
+        # 2. Evaluate on validation dataset: evaluate.py
+        # (check generalization on unseen data, no params update)
+        val = evaluate(
+            model,
+            dataloader=val_loader,
+            criterion=criterion,
+            device=device
+        )
+        
+        # 3. Append measurements to history
+        history["train_loss"].append(train_loss)
+        history["val_loss"].append(val["loss"])
+        history["val_accuracy"].append(val["accuracy"])
+        history["val_balanced_accuracy"].append(val["balanced_accuracy"])
+                
+
+    return history
     
+        

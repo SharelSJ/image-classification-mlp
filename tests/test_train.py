@@ -9,7 +9,7 @@ from torch import nn
 from torch.utils.data import TensorDataset, DataLoader
 
 from src.model import MLP
-from src.train import train_one_epoch
+from src.train import train_one_epoch, train
 
 
 def test_train():
@@ -38,7 +38,7 @@ def test_train():
     optimizer = torch.optim.Adam(
         model.parameters(), # passes the parameters it's responsible for updating
         lr=1e-3, 
-        weight_decay=1e-4
+        weight_decay=0.0
     )  
 
     # Execute repeated optimization
@@ -71,3 +71,42 @@ def test_train():
     # 3. optimization reduces loss
     # last (most recent) loss is less than the first loss
     assert losses[-1] < losses[0]
+    
+def test_multi_epoch():
+    
+    torch.manual_seed(88)
+    
+    # 1. Construct small synthetic dataset
+    X = torch.randn(5, 12288)
+    y = torch.tensor([0, 1, 2, 0, 1])
+    dataset = TensorDataset(X, y)
+    loader = DataLoader(dataset, batch_size=5)
+    
+    # 2. Instantiate model, criterion, optimizer
+    model = MLP()
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=1e-3, 
+        weight_decay=0.0
+    )
+    
+    # 3. Call train() for three epochs.
+    history = train(
+        model,
+        train_loader=loader,
+        val_loader=loader,
+        criterion=criterion,
+        optimizer=optimizer,
+        epochs=3,
+        device="cpu"
+    )    
+    
+    # 4. Assert that each history list contains three measurements.
+    # 5. Assert that all recorded metrics are finite.
+    for key, values in history.items():
+        assert len(values) == 3, f"{key} had {len(values)} instead of 3."
+        assert all(math.isfinite(v) for v in values), f"{key} has non-finite values: {values}"
+    
+    
+    
