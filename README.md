@@ -10,7 +10,7 @@ In [Project 02: Linear Classification](https://github.com/SharelSJ/image-classif
 
 Both approaches operate directly on pixel intensities using a fixed input representation. The linear classifier just learns how much each pixel contributes to a class score. But its additive scoring function cannot capture nonlinear relationships between input features, limiting its representational capacity.
 
-Project 03 introduces hidden layers and nonlinear activation functions to overcome this limitation,through a multilayer perceptron. (MLP). Instead of learning only a classification function over a fixed representation, the network jointly learns intermediate feature representations from the pixel intensities and the classification function.
+Project 03 introduces hidden layers and nonlinear activation functions to overcome this limitation through a multilayer perceptron (MLP). Instead of learning only a classification function over a fixed representation, the network jointly learns the classification function and intermediate feature representations from raw pixel intensities.
 
 
 - **Representation:** From raw pixels to learned intermediate features.
