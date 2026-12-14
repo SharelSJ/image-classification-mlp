@@ -52,4 +52,13 @@ def train_one_epoch(
     #  total loss / total samples
     return running_loss / total_samples
 
-
+# Multi epoch trainign
+# def train(
+#     model,
+#     epoch="200",
+#     dataloader,
+#     criterion,
+#     optimizer,
+#     device="cpu"
+# ) -> float:
+    
