@@ -1,30 +1,28 @@
-# Architectural Scene Classification using a Multilayer Perceptron (MLP)
+# Architectural Scene Classification Using a Multilayer Perceptron (MLP)
 
-*Pixels to Worlds · 03* (Neural Networks)
+*Pixels to Worlds · 03*
 
 ## How can a neural network learn intermediate representations from pixel observations?
 
 In [Project 01: kNN](https://github.com/SharelSJ/image-classification-knn), classification was based on pairwise distances between pixel representations.
 
-In [Project 02: Linear Classification](https://github.com/SharelSJ/image-classification-linear), a linear classifier introduced parameter learning, mapping 12,288 input features directly to three class scores through learned weights and biases.
+In [Project 02: Linear Classification](https://github.com/SharelSJ/image-classification-linear), a linear classifier introduced parameter learning, mapping pixel features directly to class scores.
 
-$$f(X; W, b) = XW + b$$
+Project 03 introduces nonlinear feature learning through a multilayer perceptron.
 
-Both approaches operated directly on pixel intensities. Project 03 introduces hidden layers and nonlinear activation functions, enabling the network to learn intermediate feature representations before classification.
-
-- **Representation:** From raw pixel intensities to learned intermediate features.
-- **Computation:** From a single affine transformation to a composition of affine transformations and nonlinear functions.
+- **Representation:** From raw pixels to learned intermediate features.
+- **Computation:** From affine transformations to nonlinear function composition.
 - **Learning:** From analytical gradients in NumPy to automatic differentiation in PyTorch.
 
 ## Task
 
-Classify the same 60 architectural renderings into three categories: interior, exterior and aerial.
+Classify 60 architectural renderings into three categories: interior, exterior and aerial.
 
-Implement a multilayer perceptron in PyTorch and investigate how network architecture and optimization affect classification performance and generalization.
+Investigate how nonlinear feature learning, model capacity and regularization affect classification and generalization under limited-data conditions.
 
 ## Dataset
 
-Reuse the dataset, preprocessing pipeline and project-based data split from Projects 01 and 02 for experimental consistency.
+The dataset and project-based partitioning are reused from the preceding investigations.
 
 | Class | Train | Validation | Test | Total |
 |---|---:|---:|---:|---:|
@@ -35,15 +33,13 @@ Reuse the dataset, preprocessing pipeline and project-based data split from Proj
 
 ![Dataset](https://raw.githubusercontent.com/SharelSJ/image-classification-knn/main/results/figures/01_dataset.webp)
 
+Images are resized to 64 × 64 RGB, normalized and flattened into 12,288-dimensional vectors.
+
 ## Method
 
-### 1. Input representation
+### Network Architecture
 
-Images are resized to 64 × 64, normalized and flattened into 12,288-dimensional vectors.
-
-### 2. Network architecture
-
-The initial architecture consists of one hidden layer with 64 neurons, a ReLU activation function and an output layer with three class scores.
+The baseline MLP consists of one hidden layer with 64 neurons, a ReLU activation function and an output layer with three class scores.
 
 $$Z = XW_1 + b_1$$
 
@@ -53,83 +49,184 @@ $$S = HW_2 + b_2$$
 
 | Tensor | Meaning | Shape |
 |---|---|---|
-| `X` | Input features | `(N, 12288)` |
-| `W1` | Input-to-hidden weights | `(12288, 64)` |
-| `b1` | Hidden-layer biases | `(64,)` |
-| `Z` | Pre-activation values | `(N, 64)` |
-| `H` | Hidden representation | `(N, 64)` |
-| `W2` | Hidden-to-output weights | `(64, 3)` |
-| `b2` | Output-layer biases | `(3,)` |
-| `S` | Class scores | `(N, 3)` |
+| X | Input representation | (N, 12288) |
+| W1 | Input-to-hidden weights | (12288, 64) |
+| Z | Pre-activation values | (N, 64) |
+| H | Learned representation | (N, 64) |
+| W2 | Hidden-to-output weights | (64, 3) |
+| S | Class scores | (N, 3) |
 
-The equations use the `(in_features, out_features)` convention. PyTorch's `nn.Linear` stores weights as `(out_features, in_features)`.
+PyTorch's `nn.Linear` stores weight matrices using the `(out_features, in_features)` convention.
 
-| Layer | Weights | Biases | Parameters |
-|---|---:|---:|---:|
-| Input → Hidden | 786,432 | 64 | 786,496 |
-| Hidden → Output | 192 | 3 | 195 |
-| **Total** | **786,624** | **67** | **786,691** |
+Without nonlinear activation functions, successive affine transformations reduce to a single affine transformation. ReLU enables the network to learn nonlinear intermediate representations and decision boundaries.
 
-### 3. Nonlinearity
+### Optimization
 
-Without nonlinear activation functions, consecutive affine transformations reduce to a single affine transformation.
+The network is implemented using PyTorch `nn.Module`, cross-entropy loss, automatic differentiation and AdamW optimization.
 
-ReLU introduces nonlinear representational capacity, allowing the network to learn more complex decision boundaries.
-
-### 4. Parameter optimization
-
-The network is implemented using `nn.Module`, with parameters managed by PyTorch.
-
-Cross-entropy loss provides the training objective. Gradients are computed through automatic differentiation and backpropagation, and parameters are updated using gradient-based optimizers.
-
-### 5. Model execution
-
-Training and inference are separated through model modes (`model.train()` and `model.eval()`) and gradient management (`torch.inference_mode()`).
-
-The initial model contains 786,691 trainable parameters, occupying approximately 3.00 MiB at FP32, excluding activations, gradients and optimizer state. Inference supports both individual and batched inputs.
-
-## Training Configurations & Experiments
-
-| Variable | Investigation |
+| Configuration | Value |
 |---|---|
-| Hidden-layer width | Representational capacity |
-| Activation function | Effect of nonlinearity |
-| Weight initialization | Gradient propagation and convergence |
-| Learning rate | Optimization stability |
-| Optimizer | SGD versus Adam |
-| Regularization | Weight decay and dropout |
+| Activation | ReLU |
+| Optimizer | AdamW |
+| Learning rate | 0.001 |
+| Batch size | 5 |
+| Initial training duration | 200 epochs |
+| Random seed | 88 |
+| Compute backend | MPS |
+| Parameter precision | FP32 |
 
-Classification performance, convergence and generalization are evaluated against the linear classifier baseline.
+Training and evaluation use device-independent PyTorch operations. Execution was verified on CPU and Apple Silicon GPU.
 
-### Model capacity
+## Experiments
 
-Hidden-layer widths of 16, 64 and 256 are selected on a geometric scale to investigate the effect of model capacity under limited-data conditions. Network depth, input resolution, dataset partitioning and optimization settings remain fixed to isolate the effect of hidden-layer width.
+### 1. Model Capacity
+
+Hidden-layer widths of 16, 64 and 256 are selected on a geometric scale to investigate the relationship between representational dimensionality, parameter count and generalization.
+
+| Model | Parameters | Train Loss | Val Loss | Val Balanced Accuracy |
+|---|---:|---:|---:|---:|
+| MLP-16 | 196,675 | 0.0015 | 2.3229 | 52.78% |
+| MLP-64 | 786,691 | 0.0012 | 2.1675 | 52.78% |
+| MLP-256 | 3,146,755 | 0.0005 | 2.8155 | 52.78% |
+
+Results at epoch 200.
+
+Increasing model capacity reduces training loss but does not improve final validation classification performance.
+
+### 2. Regularization
+
+Weight decay is varied while holding the MLP-64 architecture and other experimental conditions constant.
+
+| Weight Decay | Train Loss | Val Loss | Val Balanced Accuracy |
+|---|---:|---:|---:|
+| 0 | 0.0012 | 2.1675 | 52.78% |
+| 0.0001 | 0.0012 | 2.1661 | 52.78% |
+| 0.01 | 0.0013 | 2.1539 | 52.78% |
+
+The tested coefficients produce marginal reductions in validation loss without improving final classification accuracy.
+
+### 3. Training Dynamics and Model Selection
+
+![Training dynamics](results/figures/training_dynamics.webp)
+
+Training loss approaches zero while validation loss increases, indicating overfitting.
+
+| Configuration | Best Epoch | Best Val Balanced Accuracy |
+|---|---:|---:|
+| MLP-16 | 7 | 58.33% |
+| MLP-64 | 10 | 58.33% |
+| MLP-256 | 11 | 63.89% |
+| MLP-64 + weak decay | 10 | 58.33% |
+| MLP-64 + stronger decay | 10 | 58.33% |
+
+MLP-256 at epoch 11 is selected using validation balanced accuracy. Retraining the selected configuration reproduces the validation result of 63.89%.
 
 ## Representation Analysis
 
-Hidden-layer activations and learned feature representations.
+### Hidden-Layer Activations
 
-To investigate how nonlinear feature learning transforms the input space, principal component analysis (PCA) is applied independently to raw pixel vectors and hidden-layer activations extracted from the selected MLP-256 model.
+![From pixels to learned representations](results/figures/representation_pipeline.webp)
 
-The analysis uses the same 40 training and validation observations in both representation spaces.
+Each input image is transformed from 12,288 pixel
+features into 256 nonlinear hidden activations before
+classification.
 
-| Representation | Dimensions | Variance Captured by PC1 and PC2 |
-| --- | ---: | ---: |
-| Raw pixels | 12,288 | 37.56% |
-| Learned hidden features | 256 | 83.25% |
+The activation patterns exhibit sparsity and substantial
+similarity across scene categories, with differences
+in activation magnitude between observations.
 
-The learned representation exhibits a greater concentration of variance along its first two principal components. Partial class organization emerges, particularly among interior and aerial observations, although substantial overlap remains between categories.
+Although the network learns intermediate representations,
+these representations do not produce reliable semantic
+classification on held-out architectural projects.
 
-These observations demonstrate that the network transforms the geometry of the input representation. However, increased variance concentration and partial class separation do not establish semantic generalization, as evidenced by the model's held-out test performance.
+The 16 × 16 activation grid is an arbitrary arrangement
+of hidden neurons, not a spatial feature map.
+
+### Principal component analysis (PCA)
+Principal component analysis (PCA) is applied independently to raw pixel vectors and hidden-layer activations extracted from the selected MLP.
+
+The analysis uses the same 40 training and validation observations.
 
 ![Raw pixels vs. learned features](results/figures/representation_pca.webp)
 
-> **Note:** The PCA analysis is exploratory and includes observations used during training.
+| Representation | Dimensions | Variance Captured by PC1 and PC2 |
+|---|---:|---:|
+| Raw pixels | 12,288 | 37.56% |
+| Learned features | 256 | 83.25% |
+
+The learned representation concentrates variance along fewer principal directions. Partial class organization emerges, although substantial overlap remains.
+
+Increased variance concentration does not necessarily imply semantic separation or improved generalization. This analysis is exploratory and includes training observations.
 
 ## Results
 
-Despite near-zero training loss in the extended training runs, the selected MLP failed to generalize to held-out architectural projects, predicting all test observations as exterior. Increasing model capacity and applying weight decay did not resolve the observed generalization limitations.
+The selected MLP-256 is evaluated on 20 held-out images.
+
+| Metric | Result |
+|---|---:|
+| Test loss | 1.7821 |
+| Test accuracy | 45.00% |
+| Balanced test accuracy | 33.33% |
+
+![Test confusion matrix](results/figures/confusion_matrix.webp)
+
+The model predicts every test observation as exterior, matching the majority-class baseline.
+
+### Cross-Project Comparison
+
+| Model | Input Resolution | Test Accuracy | Balanced Test Accuracy |
+|---|---|---:|---:|
+| kNN | 16 × 16 | 65.00% | 71.30% |
+| Linear classifier | 64 × 64 | 55.00% | 48.61% |
+| MLP-256 | 64 × 64 | 45.00% | 33.33% |
+
+Results are drawn from the group-aware evaluations in Projects 01, 02 and 03.
+
+The comparison is exploratory. Input resolution, optimization, model selection and training protocols differ across projects. The linear classifier was refitted using the combined training and validation sets.
+
+## Findings
+
+- Increasing model capacity improves training-set fitting but does not necessarily improve generalization.
+- Earlier checkpoint selection improves validation performance relative to prolonged optimization.
+- The tested weight decay coefficients have limited observable effects.
+- Nonlinear feature learning transforms the geometry of the input representation without establishing reliable semantic generalization.
+
+The dataset size, class imbalance, project-based distribution differences and lack of explicit spatial inductive bias are potential contributing factors.
+
+These experiments use one random seed and one dataset partition.
+
+## Usage
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Verify the implementation:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Run the controlled experiments:
+
+```bash
+python run_experiment.py
+```
+
+Experiment configurations and training histories are stored in `results/`. Model checkpoints are stored locally in `checkpoints/`.
+
+Analysis and visualization are conducted in `notebooks/`.
+
+The original architectural dataset and metadata remain private.
+
+## Next Investigation
+
+Project 04 investigates convolutional neural networks, introducing spatial locality and parameter sharing into visual representation learning.
+
+Rather than simply increasing model capacity, the next investigation examines whether changing the architecture's inductive bias improves generalization.
 
 ## Pixels to Worlds
 
-An independent study of how machines learn representations of the physical world.
+An independent research engineering program investigating how machines learn representations of the physical world.
