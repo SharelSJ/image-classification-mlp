@@ -101,15 +101,34 @@ The initial model contains 786,691 trainable parameters, occupying approximately
 
 Classification performance, convergence and generalization are evaluated against the linear classifier baseline.
 
+### Model capacity
+
+Hidden-layer widths of 16, 64 and 256 are selected on a geometric scale to investigate the effect of model capacity under limited-data conditions. Network depth, input resolution, dataset partitioning and optimization settings remain fixed to isolate the effect of hidden-layer width.
+
 ## Representation Analysis
 
 Hidden-layer activations and learned feature representations.
 
-*Pending experimental results.*
+To investigate how nonlinear feature learning transforms the input space, principal component analysis (PCA) is applied independently to raw pixel vectors and hidden-layer activations extracted from the selected MLP-256 model.
+
+The analysis uses the same 40 training and validation observations in both representation spaces.
+
+| Representation | Dimensions | Variance Captured by PC1 and PC2 |
+| --- | ---: | ---: |
+| Raw pixels | 12,288 | 37.56% |
+| Learned hidden features | 256 | 83.25% |
+
+The learned representation exhibits a greater concentration of variance along its first two principal components. Partial class organization emerges, particularly among interior and aerial observations, although substantial overlap remains between categories.
+
+These observations demonstrate that the network transforms the geometry of the input representation. However, increased variance concentration and partial class separation do not establish semantic generalization, as evidenced by the model's held-out test performance.
+
+![Raw pixels vs. learned features](results/figures/representation_pca.webp)
+
+> **Note:** The PCA analysis is exploratory and includes observations used during training.
 
 ## Results
 
-*Pending implementation and evaluation.*
+Despite near-zero training loss in the extended training runs, the selected MLP failed to generalize to held-out architectural projects, predicting all test observations as exterior. Increasing model capacity and applying weight decay did not resolve the observed generalization limitations.
 
 ## Pixels to Worlds
 

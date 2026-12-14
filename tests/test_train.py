@@ -106,6 +106,8 @@ def test_multi_epoch():
     # 5. Assert that all recorded metrics are finite.
     for key, values in history.items():
         assert len(values) == 3, f"{key} had {len(values)} instead of 3."
+        # assert all(math.isfinite(v) -> is this number finite, not NaN/inf
+        # for v in values: every value in values list
         assert all(math.isfinite(v) for v in values), f"{key} has non-finite values: {values}"
     
     

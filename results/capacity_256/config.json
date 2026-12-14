@@ -1,0 +1,15 @@
+{
+    "name": "capacity_256",
+    "hidden_dim": 256,
+    "weight_decay": 0.0,
+    "seed": 88,
+    "image_size": 64,
+    "input_dim": 12288,
+    "num_classes": 3,
+    "batch_size": 5,
+    "epochs": 200,
+    "learning_rate": 0.001,
+    "optimizer": "AdamW",
+    "device": "mps:0",
+    "dtype": "torch.float32"
+}

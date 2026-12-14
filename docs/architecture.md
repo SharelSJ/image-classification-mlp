@@ -144,3 +144,22 @@ transferred during training and evaluation.
 - Minimize unnecessary device transfers and synchronization.
 - Verify correctness on CPU and validate execution on GPU.
 - Profile before optimizing computational performance.
+
+## Computational Memory
+
+Parameter storage = parameter count × bytes per parameter.
+
+FP32 = 4 bytes
+FP16 / BF16 = 2 bytes
+INT8 = 1 byte
+
+For standard FP32 AdamW training:
+- Parameters: 4 bytes/parameter
+- Gradients: 4 bytes/parameter
+- First moment: 4 bytes/parameter
+- Second moment: 4 bytes/parameter
+
+Estimated training memory:
+16 bytes/parameter + activations + runtime overhead.
+
+Checkpoint size is not equivalent to training memory.
